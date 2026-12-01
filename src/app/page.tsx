@@ -41,6 +41,8 @@ const metrics = [
   },
 ];
 
+export const instant = false;
+
 export default async function Home() {
   const supabase = await createClient();
 
