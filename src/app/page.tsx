@@ -9,6 +9,16 @@ import {
   Upload,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+
+const supabase = await createClient();
+
+const { data, error } = await supabase.auth.getClaims();
+
+if (error || !data?.claims) {
+  redirect("/login");
+}
 
 const metrics = [
   {
@@ -37,7 +47,7 @@ const metrics = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
   return (
     <AppShell>
       <div className="mx-auto max-w-[1440px] space-y-8">
