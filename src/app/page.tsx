@@ -11,6 +11,7 @@ import {
 import { AppShell } from "@/components/layout/app-shell";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { prisma } from "@/lib/prisma";
 
 
 
@@ -48,8 +49,19 @@ export default async function Home() {
 
 const { data, error } = await supabase.auth.getClaims();
 
-if (error || !data?.claims) {
+if (error || !data?.claims || typeof data.claims.sub !== "string") {
   redirect("/login");
+}
+
+const membership = await prisma.membership.findFirst({
+  where: {
+    userId: data.claims.sub,
+    status: "ACTIVE",
+  },
+});
+
+if (!membership) {
+  redirect("/onboarding");
 }
   return (
     <AppShell>
