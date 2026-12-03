@@ -47,12 +47,22 @@ const navigation = [
   },
 ];
 
+function formatRole(role: string) {
+  return role.charAt(0) + role.slice(1).toLowerCase();
+}
+
 function Sidebar({
   mobile = false,
   onClose,
+  organizationName,
+  userEmail,
+  role,
 }: {
   mobile?: boolean;
   onClose?: () => void;
+  organizationName: string;
+  userEmail: string | null;
+  role: string;
 }) {
   return (
     <aside className="flex h-full w-[260px] shrink-0 flex-col bg-sidebar text-sidebar-foreground">
@@ -61,6 +71,7 @@ function Sidebar({
           <div className="flex size-9 items-center justify-center rounded-lg bg-sidebar-primary">
             <ShieldCheck className="size-5 text-white" />
           </div>
+
           <div>
             <p className="text-[17px] font-semibold tracking-tight text-white">
               SupplierProof
@@ -83,18 +94,18 @@ function Sidebar({
       </div>
 
       <div className="border-b border-sidebar-border px-4 py-4">
-        <button className="flex w-full items-center gap-3 rounded-lg border border-sidebar-border bg-sidebar-accent/70 p-3 text-left transition hover:bg-sidebar-accent">
+        <div className="flex w-full items-center gap-3 rounded-lg border border-sidebar-border bg-sidebar-accent/70 p-3">
           <div className="flex size-9 items-center justify-center rounded-md bg-[#31515b]">
             <Building2 className="size-4 text-teal-200" />
           </div>
+
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-white">
-              Your organization
+              {organizationName}
             </p>
             <p className="text-xs text-slate-400">Workspace</p>
           </div>
-          <ChevronDown className="size-4 text-slate-400" />
-        </button>
+        </div>
       </div>
 
       <nav className="flex-1 space-y-7 overflow-y-auto px-3 py-6">
@@ -124,7 +135,7 @@ function Sidebar({
                         : "This section will be implemented in a later milestone"
                     }
                   >
-                    <Icon className="size-[17px]" />
+                    <Icon className="size-4.25" />
                     <span>{item.name}</span>
                   </button>
                 );
@@ -139,12 +150,16 @@ function Sidebar({
           <div className="flex size-9 items-center justify-center rounded-full bg-[#31515b] text-xs font-semibold text-white">
             SP
           </div>
+
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-white">
-              Workspace admin
+              {userEmail ?? "Workspace member"}
             </p>
-            <p className="truncate text-xs text-slate-400">Administrator</p>
+            <p className="truncate text-xs text-slate-400">
+              {formatRole(role)}
+            </p>
           </div>
+
           <Settings className="size-4 text-slate-400" />
         </div>
       </div>
@@ -152,14 +167,28 @@ function Sidebar({
   );
 }
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({
+  children,
+  organizationName,
+  userEmail,
+  role,
+}: {
+  children: React.ReactNode;
+  organizationName: string;
+  userEmail: string | null;
+  role: string;
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background">
       <div className="flex min-h-screen">
         <div className="hidden md:block">
-          <Sidebar />
+          <Sidebar
+            organizationName={organizationName}
+            userEmail={userEmail}
+            role={role}
+          />
         </div>
 
         {mobileOpen && (
@@ -169,8 +198,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-label="Close navigation overlay"
               onClick={() => setMobileOpen(false)}
             />
+
             <div className="relative h-full w-[260px]">
-              <Sidebar mobile onClose={() => setMobileOpen(false)} />
+              <Sidebar
+                mobile
+                onClose={() => setMobileOpen(false)}
+                organizationName={organizationName}
+                userEmail={userEmail}
+                role={role}
+              />
             </div>
           </div>
         )}
@@ -218,15 +254,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <div className="flex size-8 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground">
                   SP
                 </div>
+
                 <span className="hidden text-sm font-medium sm:block">
-                  Admin
+                  {formatRole(role)}
                 </span>
+
                 <ChevronDown className="hidden size-4 text-muted-foreground sm:block" />
               </div>
             </div>
           </header>
 
-          <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+          <main className="flex-1 p-4 sm:p-6 lg:p-8">
+            {children}
+          </main>
         </div>
       </div>
     </div>

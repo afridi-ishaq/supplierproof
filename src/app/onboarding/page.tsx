@@ -4,11 +4,11 @@ import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { createOrganization } from "./actions";
 import { OrganizationForm } from "./organization-form";
-import { connection } from "next/server";
+export const instant = false;
 
 
 export default async function OnboardingPage() {
-    await connection();
+  
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
 
@@ -27,7 +27,7 @@ export default async function OnboardingPage() {
   });
 
   if (membership) {
-    redirect("/dashboard");
+    redirect("/");
   }
 
   return (

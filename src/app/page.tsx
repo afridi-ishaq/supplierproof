@@ -1,4 +1,3 @@
-
 import {
   ArrowUpRight,
   Building2,
@@ -8,12 +7,11 @@ import {
   Plus,
   Upload,
 } from "lucide-react";
+
 import { AppShell } from "@/components/layout/app-shell";
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { prisma } from "@/lib/prisma";
+import { getOrganizationContext } from "@/lib/auth/organization";
 
-
+export const instant = false;
 
 const metrics = [
   {
@@ -42,29 +40,16 @@ const metrics = [
   },
 ];
 
-export const instant = false;
-
 export default async function Home() {
-  const supabase = await createClient();
+  const { organization, userEmail, membership } =
+    await getOrganizationContext();
 
-const { data, error } = await supabase.auth.getClaims();
-
-if (error || !data?.claims || typeof data.claims.sub !== "string") {
-  redirect("/login");
-}
-
-const membership = await prisma.membership.findFirst({
-  where: {
-    userId: data.claims.sub,
-    status: "ACTIVE",
-  },
-});
-
-if (!membership) {
-  redirect("/onboarding");
-}
   return (
-    <AppShell>
+    <AppShell
+      organizationName={organization.name}
+      userEmail={userEmail}
+      role={membership.role}
+    >
       <div className="mx-auto max-w-[1440px] space-y-8">
         <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
